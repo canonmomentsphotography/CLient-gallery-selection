@@ -399,7 +399,6 @@
     let activeLightboxIndex = null;
     let toastTimer = null;
 
-    // Auto-fill and unlock if opened via magic link (?pin=XXXX)
     window.addEventListener("DOMContentLoaded", () => {
       const urlPin = new URLSearchParams(window.location.search).get("pin");
       if (urlPin) {
@@ -415,7 +414,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove("show");
-      }, 3200);
+      }, 3800);
     }
 
     async function loadGallery() {
@@ -619,16 +618,20 @@
           </div>
         `).join("");
 
-        await emailjs.send("service_nqlvknd", PROOFING_TEMPLATE_ID, {
-          client_name: galleryData.clientName,
-          client_email: galleryData.clientEmail || "Not provided",
-          client_code: currentCode,
-          selected_count: selectedFiles.length,
-          max_picks: galleryData.maxPicks,
-          selected_files: selectedFiles.join("\n"),
-          selected_previews_html: previewsHtml || "<p style='color:#9ca3af;font-size:13px;'>No previews generated.</p>",
-          client_notes: notes || "None"
-        });
+        try {
+          await emailjs.send("service_nqlvknd", PROOFING_TEMPLATE_ID, {
+            client_name: galleryData.clientName,
+            client_email: galleryData.clientEmail || "Not provided",
+            client_code: currentCode,
+            selected_count: selectedFiles.length,
+            max_picks: galleryData.maxPicks,
+            selected_files: selectedFiles.join("\n"),
+            selected_previews_html: previewsHtml || "<p style='color:#9ca3af;font-size:13px;'>No previews generated.</p>",
+            client_notes: notes || "None"
+          });
+        } catch (emailErr) {
+          console.warn("EmailJS alert skipped:", emailErr);
+        }
 
         document.body.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;">
@@ -644,7 +647,7 @@
             </div>
           </div>`;
       } catch (err) {
-        showToast("Something went wrong submitting your picks. Please try again.");
+        showToast(err.message || "Something went wrong submitting your picks.");
         btn.disabled = false;
         btn.textContent = "Confirm & Send";
       }
