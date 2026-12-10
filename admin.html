@@ -2,49 +2,125 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Proofing Admin | canon.moment.s</title>
+
+  <!-- Google Fonts: Playfair Display SC, Playfair Display, Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Playfair+Display+SC:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Canon Moments (@cm) Design System Tokens -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF9F6',
+            crisp: '#FFFFFF',
+            stone: '#F2EFE9',
+            obsidian: '#18181B',
+            slateStone: '#6B7280',
+            amberOchre: '#C88A3B',
+            amberHover: '#B3772C',
+            forestSlate: '#2D4739',
+            hairline: '#E5E2DC',
+          },
+          fontFamily: {
+            display: ['"Playfair Display SC"', 'Georgia', 'serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            handwritten: ['"Caveat"', 'cursive'],
+          },
+          boxShadow: {
+            'editorial': '0 10px 30px -6px rgba(24, 24, 27, 0.06), 0 2px 6px -1px rgba(24, 24, 27, 0.03)',
+            'editorial-lg': '0 22px 48px -12px rgba(24, 24, 27, 0.12), 0 4px 14px -2px rgba(24, 24, 27, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
     :root {
-      --bg: #0f0f11;
-      --card: #18181c;
-      --border: #2a2a32;
-      --accent: #e0b0ff;
-      --accent-hover: #d196ff;
-      --text: #f4f4f6;
-      --muted: #9ca3af;
-      --success: #4ade80;
-      --danger: #f87171;
+      --bg-alabaster: #FAF9F6;
+      --surface-crisp: #FFFFFF;
+      --surface-stone: #F2EFE9;
+      --text-obsidian: #18181B;
+      --text-slate: #6B7280;
+      --accent-ochre: #C88A3B;
+      --accent-ochre-hover: #B3772C;
+      --accent-forest: #2D4739;
+      --border-hairline: #E5E2DC;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg-alabaster);
+      color: var(--text-obsidian);
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      min-height: 100dvh;
+      background-color: var(--bg-alabaster);
+      color: var(--text-obsidian);
+      font-family: 'Playfair Display', Georgia, serif;
       line-height: 1.5;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      overflow-x: hidden;
     }
 
+    .fluid-h1 {
+      font-size: clamp(1.55rem, 3.8vw, 2.25rem);
+      line-height: 1.15;
+    }
+
+    .fluid-header-title {
+      font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+      line-height: 1.2;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle Warm Paper Grain Texture */
+    .editorial-grain {
+      background-image: radial-gradient(#E5E2DC 0.65px, transparent 0.65px);
+      background-size: 16px 16px;
+    }
+
+    /* Toast Notification Pill */
     #toast {
       position: fixed;
-      bottom: 24px;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
       left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: #23232b;
-      color: var(--text);
-      border: 1px solid var(--accent);
-      padding: 12px 20px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 500;
+      transform: translateX(-50%) translateY(110px);
+      background: var(--text-obsidian);
+      color: var(--surface-crisp);
+      border: 1px solid var(--accent-ochre);
+      padding: 12px 22px;
+      border-radius: 9999px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 0.9rem;
       z-index: 100;
+      box-shadow: 0 14px 32px rgba(24, 24, 27, 0.25);
       opacity: 0;
-      transition: transform 0.25s ease, opacity 0.25s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
       pointer-events: none;
       text-align: center;
-      max-width: 90vw;
+      max-width: min(92vw, 480px);
     }
 
     #toast.show {
@@ -52,229 +128,299 @@
       opacity: 1;
     }
 
-    /* Login */
-    #login-view {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 20px;
-    }
-
-    .login-box {
-      background: var(--card);
-      padding: 36px 28px;
-      border-radius: 16px;
-      width: 100%;
-      max-width: 380px;
-      text-align: center;
-      border: 1px solid var(--border);
-    }
-
-    input[type="password"] {
-      width: 100%;
-      padding: 13px;
-      margin: 16px 0;
-      border-radius: 10px;
-      border: 1px solid #34343e;
-      background: #111115;
-      color: #fff;
-      font-size: 16px;
-      text-align: center;
-      outline: none;
-    }
-
-    input[type="password"]:focus { border-color: var(--accent); }
-
-    button {
-      background: var(--accent);
-      color: #111;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 14px;
-      transition: background 0.15s, opacity 0.15s;
-    }
-
-    button:hover:not(:disabled) { background: var(--accent-hover); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 15, 17, 0.92);
-      backdrop-filter: blur(12px);
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    /* Client Cards Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 16px;
-      padding: 24px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
+    /* Editorial Client Card Hover Elevation */
     .client-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transition: border-color 0.15s;
+      background: var(--surface-crisp);
+      border: 1px solid var(--border-hairline);
+      border-radius: 1rem;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      box-shadow: 0 4px 16px -4px rgba(24, 24, 27, 0.05);
     }
 
-    .client-card:hover { border-color: var(--accent); }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+    .client-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-ochre);
+      box-shadow: 0 14px 30px -8px rgba(24, 24, 27, 0.09);
     }
 
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .badge.open {
-      background: rgba(224, 176, 255, 0.15);
-      color: var(--accent);
-      border: 1px solid rgba(224, 176, 255, 0.35);
-    }
-
-    .badge.submitted {
-      background: rgba(74, 222, 128, 0.15);
-      color: var(--success);
-      border: 1px solid rgba(74, 222, 128, 0.35);
-    }
-
-    .meta-list {
-      font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .meta-list strong { color: var(--text); }
-
-    /* Modal */
+    /* Invite Modal Backdrop & Animation */
     #invite-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(24, 24, 27, 0.58);
+      backdrop-filter: blur(6px);
       z-index: 40;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
 
-    .modal-content {
-      background: var(--card);
-      padding: 24px;
-      border-radius: 16px;
-      max-width: 480px;
-      width: 100%;
-      border: 1px solid var(--border);
+    @keyframes modalReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
-    textarea {
-      width: 100%;
-      background: #111115;
-      color: var(--text);
-      border: 1px solid #34343e;
-      border-radius: 10px;
-      padding: 12px;
-      font-family: inherit;
-      font-size: 13px;
-      line-height: 1.5;
-      margin: 12px 0 16px 0;
-      resize: vertical;
+    .modal-animate {
+      animation: modalReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-secondary {
-      background: #2a2a34;
-      color: #fff;
-    }
-
-    .btn-secondary:hover:not(:disabled) { background: #363642; }
   </style>
 </head>
-<body>
+<body class="flex flex-col min-h-dvh">
 
-  <div id="toast"></div>
+  <!-- Toast Feedback Notification -->
+  <div id="toast" role="status" aria-live="polite"></div>
 
-  <!-- 1. Admin Login -->
-  <div id="login-view">
-    <div class="login-box">
-      <div style="color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">canon.moment.s</div>
-      <h2 style="margin: 6px 0;">Proofing Admin</h2>
-      <p style="color: var(--muted); font-size: 14px; margin: 0;">Enter your Admin PIN to manage client galleries and send invites.</p>
-      <input type="password" id="admin-pin" placeholder="Admin PIN" onkeydown="if(event.key==='Enter') loadClients()" />
-      <button id="login-btn" style="width: 100%;" onclick="loadClients()">Open Dashboard</button>
-      <p id="login-error" style="color: var(--danger); font-size: 13px; margin: 12px 0 0 0;"></p>
+  <!-- =====================================================================
+       1. LOGO-FREE EDITORIAL ADMIN LOGIN VIEW
+       ===================================================================== -->
+  <div id="login-view" class="flex-grow flex flex-col items-center justify-center px-4 sm:px-6 py-10">
+    <div class="w-full max-w-[420px] bg-crisp border border-hairline rounded-2xl p-7 sm:p-9 shadow-editorial-lg text-center relative overflow-hidden">
+      <div class="editorial-grain absolute inset-0 opacity-35 pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="uppercase tracking-[0.22em] text-xs font-semibold text-amberOchre mb-1">
+          canon.moment.s
+        </div>
+        <h1 class="font-display font-bold fluid-h1 text-obsidian mb-2">
+          Proofing Admin
+        </h1>
+        <p class="text-slateStone text-sm sm:text-[15px] leading-relaxed mb-6">
+          Enter your Admin PIN to manage client galleries and send invites.
+        </p>
+
+        <label for="admin-pin" class="sr-only">Admin PIN</label>
+        <input
+          type="password"
+          id="admin-pin"
+          autocomplete="current-password"
+          placeholder="Admin PIN"
+          onkeydown="if(event.key==='Enter') loadClients()"
+          class="w-full min-h-[48px] px-4 py-3 mb-3.5 rounded-xl bg-alabaster border border-hairline text-obsidian placeholder:text-slateStone/70 text-base text-center tracking-[0.2em] font-serif focus:outline-none focus:border-amberOchre focus:ring-2 focus:ring-amberOchre/15 transition-all"
+        />
+
+        <button
+          id="login-btn"
+          type="button"
+          onclick="loadClients()"
+          class="w-full min-h-[48px] px-6 py-3 rounded-xl bg-amberOchre hover:bg-amberHover disabled:opacity-55 disabled:cursor-not-allowed text-crisp font-serif font-semibold text-xs sm:text-sm uppercase tracking-[0.16em] shadow-sm transition-all cursor-pointer"
+        >
+          Open Dashboard
+        </button>
+
+        <div id="login-error" role="alert" class="empty:hidden mt-3.5 px-3.5 py-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-xs sm:text-sm"></div>
+      </div>
     </div>
+
+    <!-- Subtle Demo Preview Trigger Below Card -->
+    <button
+      type="button"
+      onclick="loadDemoDashboard()"
+      class="mt-4 text-xs text-slateStone hover:text-amberOchre underline underline-offset-4 transition-colors cursor-pointer py-1.5"
+    >
+      Preview Demo Dashboard
+    </button>
   </div>
 
-  <!-- 2. Client Cards View -->
-  <div id="dashboard-view" style="display: none;">
-    <header>
-      <div>
-        <strong style="font-size: 16px;">Client Proofing Galleries</strong>
-        <div style="font-size: 12px; color: var(--muted);">Select a client card to send their portal link, PIN & instructions</div>
+  <!-- =====================================================================
+       2. CLIENT GALLERIES DASHBOARD VIEW
+       ===================================================================== -->
+  <div id="dashboard-view" style="display: none;" class="flex-grow flex flex-col">
+
+    <!-- Sticky Responsive Editorial Header -->
+    <header class="sticky top-0 z-20 bg-alabaster/95 backdrop-blur-md border-b border-hairline">
+      <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-4">
+
+        <!-- Top Bar: Brand Title + Live Summary Pills + Refresh -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] uppercase tracking-[0.22em] font-semibold text-amberOchre">canon.moment.s</span>
+              <span id="demo-badge" class="hidden px-2.5 py-0.5 rounded-full bg-stone border border-hairline text-[10px] uppercase tracking-wider text-slateStone font-semibold">
+                Demo Preview
+              </span>
+            </div>
+            <h2 class="font-display font-bold fluid-header-title text-obsidian mt-0.5">
+              Client Proofing Galleries
+            </h2>
+            <p class="text-xs sm:text-[13px] text-slateStone mt-0.5">
+              Select a client card to send their portal link, PIN &amp; instructions
+            </p>
+          </div>
+
+          <!-- Summary Pills & Refresh Action -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone border border-hairline text-xs text-obsidian tabular-nums">
+              <span class="text-slateStone">Total:</span>
+              <strong id="stat-total">0</strong>
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amberOchre/12 border border-amberOchre/35 text-xs text-amberOchre tabular-nums">
+              <span>Awaiting Picks:</span>
+              <strong id="stat-open">0</strong>
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-forestSlate/10 border border-forestSlate/30 text-xs text-forestSlate tabular-nums">
+              <span>Submitted:</span>
+              <strong id="stat-submitted">0</strong>
+            </div>
+
+            <button
+              id="refresh-btn"
+              type="button"
+              onclick="refreshDashboard()"
+              class="min-h-[40px] px-4 py-1.5 rounded-xl bg-crisp hover:bg-stone text-obsidian border border-hairline text-xs sm:text-sm font-semibold transition-all cursor-pointer ml-auto sm:ml-1"
+            >
+              &#8635; Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Controls Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 border-t border-hairline/70">
+          <!-- Status Filter Pills -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0" role="group" aria-label="Filter galleries by status">
+            <button
+              type="button"
+              data-filter="all"
+              onclick="setStatusFilter('all')"
+              class="filter-pill min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 bg-obsidian text-crisp"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              data-filter="open"
+              onclick="setStatusFilter('open')"
+              class="filter-pill min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 bg-crisp hover:bg-stone text-slateStone border border-hairline"
+            >
+              Awaiting Picks
+            </button>
+            <button
+              type="button"
+              data-filter="submitted"
+              onclick="setStatusFilter('submitted')"
+              class="filter-pill min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 bg-crisp hover:bg-stone text-slateStone border border-hairline"
+            >
+              Submitted
+            </button>
+          </div>
+
+          <!-- Quick Client Search -->
+          <div class="relative w-full sm:w-64 md:w-72">
+            <svg class="w-4 h-4 text-slateStone absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              type="search"
+              id="client-search"
+              oninput="renderClients()"
+              placeholder="Search client, email, or PIN..."
+              class="w-full min-h-[40px] pl-9 pr-3.5 py-1.5 rounded-xl bg-crisp border border-hairline text-obsidian placeholder:text-slateStone/75 text-base sm:text-xs font-serif focus:outline-none focus:border-amberOchre focus:ring-2 focus:ring-amberOchre/15 transition-all"
+            />
+          </div>
+        </div>
       </div>
-      <button class="btn-secondary" onclick="loadClients()">↻ Refresh</button>
     </header>
-    <div class="grid" id="client-grid"></div>
+
+    <!-- Responsive Client Cards Grid (1 col mobile, 2 cols tablet, 3 cols desktop) -->
+    <main class="flex-grow max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div id="client-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6"></div>
+    </main>
+
   </div>
 
-  <!-- 3. Send Invite Modal -->
-  <div id="invite-modal" onclick="if(event.target.id==='invite-modal') closeModal()">
-    <div class="modal-content">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="margin: 0;" id="modal-client-name">Client Invite</h3>
-        <button class="btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="closeModal()">✕</button>
+  <!-- =====================================================================
+       3. SEND CLIENT INVITE MODAL
+       ===================================================================== -->
+  <div id="invite-modal" onclick="if(event.target.id==='invite-modal') closeModal()" role="dialog" aria-modal="true" aria-labelledby="modal-client-name">
+    <div class="w-full max-w-[520px] bg-crisp border border-hairline rounded-2xl p-6 sm:p-8 shadow-editorial-lg modal-animate">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="uppercase tracking-[0.2em] text-[11px] font-semibold text-amberOchre block mb-1">
+            Client Gallery Invitation
+          </span>
+          <h3 id="modal-client-name" class="font-display font-bold text-xl sm:text-2xl text-obsidian">
+            Client Invite
+          </h3>
+          <p id="modal-client-email" class="text-xs sm:text-sm text-slateStone mt-0.5"></p>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeModal()"
+          aria-label="Close modal"
+          class="min-w-[40px] min-h-[40px] rounded-xl bg-stone hover:bg-hairline text-obsidian text-sm font-semibold flex items-center justify-center transition-colors cursor-pointer shrink-0"
+        >
+          &#10005;
+        </button>
       </div>
-      <p style="font-size: 13px; color: var(--muted); margin: 6px 0 0 0;" id="modal-client-email"></p>
 
-      <textarea id="invite-message" rows="9"></textarea>
+      <label for="invite-message" class="block text-[11px] uppercase tracking-[0.15em] font-semibold text-slateStone mt-5 mb-1.5">
+        Invitation Message &amp; Instructions
+      </label>
+      <textarea
+        id="invite-message"
+        rows="9"
+        class="w-full p-3.5 mb-5 rounded-xl bg-alabaster border border-hairline text-obsidian text-base sm:text-[13.5px] leading-relaxed font-serif resize-y focus:outline-none focus:border-amberOchre focus:ring-2 focus:ring-amberOchre/15 transition-all"
+      ></textarea>
 
-      <div class="btn-row">
-        <button id="auto-send-btn" style="flex: 1;" onclick="autoSendInvite()">Auto-Send Email</button>
-        <button style="flex: 1;" class="btn-secondary" onclick="copyInvite()">Copy Text</button>
-        <button style="flex: 1;" class="btn-secondary" onclick="openMailApp()">Open Mail App</button>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button
+          id="auto-send-btn"
+          type="button"
+          onclick="autoSendInvite()"
+          class="w-full sm:flex-[1.3] min-h-[46px] px-4 py-2.5 rounded-xl bg-amberOchre hover:bg-amberHover disabled:opacity-55 disabled:cursor-not-allowed text-crisp font-semibold text-xs sm:text-sm uppercase tracking-[0.1em] shadow-xs transition-all cursor-pointer"
+        >
+          Auto-Send Email
+        </button>
+
+        <button
+          type="button"
+          onclick="copyInvite()"
+          class="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-stone hover:bg-hairline/80 text-obsidian border border-hairline font-semibold text-xs sm:text-sm transition-all cursor-pointer"
+        >
+          Copy Text
+        </button>
+
+        <button
+          type="button"
+          onclick="openMailApp()"
+          class="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-stone hover:bg-hairline/80 text-obsidian border border-hairline font-semibold text-xs sm:text-sm transition-all cursor-pointer"
+        >
+          Open Mail App
+        </button>
       </div>
     </div>
   </div>
 
+  <!-- Minimalist Canon Moments Studio Footer -->
+  <footer class="w-full border-t border-hairline bg-crisp/85 mt-auto">
+    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slateStone">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-obsidian tracking-wider">Canon Moments</span>
+        <span>&bull;</span>
+        <span class="font-handwritten text-base text-amberOchre">Turning Moments into memories</span>
+      </div>
+      <nav aria-label="Canon Moments Links" class="flex flex-wrap items-center justify-center gap-4">
+        <a href="https://canon-moments.mypixieset.com/portfolio/" target="_blank" rel="noopener noreferrer" class="hover:text-amberOchre transition-colors py-1">
+          @canon.moment.s ↗
+        </a>
+        <a href="mailto:canonmomentsphotography@gmail.com" class="hover:text-amberOchre transition-colors py-1">
+          canonmomentsphotography@gmail.com
+        </a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       EXACT APPS SCRIPT ADMIN & INVITATION LOGIC
+       ===================================================================== -->
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcEeexjEVYpaA2qnQUTCNAqdBoQuPoJIr_i6AIoT_oO4Rrwls3AP6J8Z3faSswNzQC/exec";
 
@@ -282,6 +428,8 @@
     let clientsList = [];
     let activeClient = null;
     let toastTimer = null;
+    let currentStatusFilter = "all";
+    let isDemoMode = false;
 
     const PORTAL_BASE_URL = window.location.href.replace(/\/admin(\.html)?(\?.*)?$/i, "/");
 
@@ -298,10 +446,18 @@
       if (inputPin) adminCode = inputPin;
       if (!adminCode) return;
 
+      isDemoMode = false;
+      document.getElementById("demo-badge").classList.add("hidden");
+
       const btn = document.getElementById("login-btn");
+      const refreshBtn = document.getElementById("refresh-btn");
       const errEl = document.getElementById("login-error");
       btn.disabled = true;
       btn.textContent = "Loading Clients...";
+      if (refreshBtn) {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = "↻ Refreshing...";
+      }
       errEl.textContent = "";
 
       try {
@@ -310,15 +466,109 @@
         if (data.error) throw new Error(data.error);
 
         clientsList = data.clients || [];
+        updateSummaryStats();
         renderClients();
 
         document.getElementById("login-view").style.display = "none";
-        document.getElementById("dashboard-view").style.display = "block";
+        document.getElementById("dashboard-view").style.display = "flex";
       } catch (err) {
         errEl.textContent = err.message;
       } finally {
         btn.disabled = false;
         btn.textContent = "Open Dashboard";
+        if (refreshBtn) {
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = "↻ Refresh";
+        }
+      }
+    }
+
+    function refreshDashboard() {
+      if (isDemoMode) {
+        updateSummaryStats();
+        renderClients();
+        showToast("Demo client galleries refreshed.");
+        return;
+      }
+      loadClients();
+    }
+
+    function loadDemoDashboard() {
+      isDemoMode = true;
+      adminCode = "DEMO-ADMIN";
+      document.getElementById("demo-badge").classList.remove("hidden");
+
+      clientsList = [
+        {
+          clientName: "Maya & Jordan",
+          status: "Open — Awaiting Picks",
+          clientEmail: "maya.jordan@example.com",
+          code: "CM4821",
+          maxPicks: 25
+        },
+        {
+          clientName: "Elena Rostova",
+          status: "Submitted",
+          clientEmail: "elena.rostova@example.com",
+          code: "CM9104",
+          maxPicks: 15
+        },
+        {
+          clientName: "Devon & Camille",
+          status: "Open — Awaiting Picks",
+          clientEmail: "devon.camille@example.com",
+          code: "CM7359",
+          maxPicks: 35
+        }
+      ];
+
+      updateSummaryStats();
+      renderClients();
+
+      document.getElementById("login-view").style.display = "none";
+      document.getElementById("dashboard-view").style.display = "flex";
+    }
+
+    function updateSummaryStats() {
+      const total = clientsList.length;
+      const submitted = clientsList.filter(c => (c.status || "").toLowerCase().includes("submit")).length;
+      const open = total - submitted;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-open").textContent = open;
+      document.getElementById("stat-submitted").textContent = submitted;
+    }
+
+    function setStatusFilter(filter) {
+      currentStatusFilter = filter;
+      document.querySelectorAll(".filter-pill").forEach(pill => {
+        const isActive = pill.dataset.filter === filter;
+        if (isActive) {
+          pill.className = "filter-pill min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 bg-obsidian text-crisp";
+        } else {
+          pill.className = "filter-pill min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 bg-crisp hover:bg-stone text-slateStone border border-hairline";
+        }
+      });
+      renderClients();
+    }
+
+    async function copyPinOnly(pin, clientName) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(pin);
+        } else {
+          const temp = document.createElement("textarea");
+          temp.value = pin;
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        showToast(`Copied PIN ${pin} for ${clientName}`);
+      } catch (e) {
+        showToast(`PIN: ${pin}`);
       }
     }
 
@@ -327,27 +577,115 @@
       grid.innerHTML = "";
 
       if (clientsList.length === 0) {
-        grid.innerHTML = `<p style="color: var(--muted);">No clients found in Client_Selection.</p>`;
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-14 px-5 bg-crisp border border-dashed border-hairline rounded-2xl text-slateStone">
+            No clients found in Client_Selection.
+          </div>
+        `;
         return;
       }
 
-      clientsList.forEach((c, idx) => {
-        const isSubmitted = c.status.toLowerCase().includes("submit");
+      const query = (document.getElementById("client-search")?.value || "").trim().toLowerCase();
+
+      const filtered = clientsList
+        .map((c, originalIdx) => ({ ...c, originalIdx }))
+        .filter(c => {
+          const isSubmitted = (c.status || "").toLowerCase().includes("submit");
+          if (currentStatusFilter === "submitted" && !isSubmitted) return false;
+          if (currentStatusFilter === "open" && isSubmitted) return false;
+          if (!query) return true;
+          return (
+            (c.clientName || "").toLowerCase().includes(query) ||
+            (c.clientEmail || "").toLowerCase().includes(query) ||
+            (c.code || "").toLowerCase().includes(query)
+          );
+        });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-14 px-5 bg-crisp border border-dashed border-hairline rounded-2xl">
+            <p class="text-slateStone text-sm sm:text-base mb-3">No client galleries match your current filter.</p>
+            <button
+              type="button"
+              onclick="document.getElementById('client-search').value=''; setStatusFilter('all');"
+              class="min-h-[42px] px-5 py-2 rounded-xl bg-stone hover:bg-hairline text-obsidian text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(c => {
+        const isSubmitted = (c.status || "").toLowerCase().includes("submit");
+        const safeName = String(c.clientName || "Client").replace(/'/g, "\\'");
+        const safeCode = String(c.code || "").replace(/'/g, "\\'");
+
         const card = document.createElement("div");
-        card.className = "client-card";
+        card.className = "client-card p-5 sm:p-6 flex flex-col justify-between gap-5";
         card.innerHTML = `
           <div>
-            <div class="card-top">
-              <strong style="font-size: 16px;">${c.clientName}</strong>
-              <span class="badge ${isSubmitted ? "submitted" : "open"}">${c.status}</span>
+            <!-- Top Row: Client Name & Status Badge -->
+            <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-hairline/80">
+              <h3 class="font-display font-bold text-base sm:text-lg text-obsidian leading-snug">
+                ${c.clientName}
+              </h3>
+              <span class="shrink-0 inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] ${
+                isSubmitted
+                  ? "bg-forestSlate/12 text-forestSlate border border-forestSlate/35"
+                  : "bg-amberOchre/12 text-amberOchre border border-amberOchre/40"
+              }">
+                ${c.status}
+              </span>
             </div>
-            <div class="meta-list" style="margin-top: 10px;">
-              <div>Email: <strong>${c.clientEmail || "Not set"}</strong></div>
-              <div>Access PIN: <strong style="color: var(--accent); font-family: monospace;">${c.code}</strong></div>
-              <div>Package Limit: <strong>${c.maxPicks} photos</strong></div>
+
+            <!-- Metadata Rows -->
+            <div class="mt-4 flex flex-col gap-2.5 text-xs sm:text-[13px]">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-slateStone shrink-0">Email</span>
+                <strong class="text-obsidian font-semibold truncate text-right" title="${c.clientEmail || "Not set"}">
+                  ${c.clientEmail || "Not set"}
+                </strong>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slateStone shrink-0">Access PIN</span>
+                <div class="inline-flex items-center gap-1.5">
+                  <strong class="text-amberOchre font-mono font-bold tracking-wider bg-stone px-2.5 py-0.5 rounded-md border border-hairline">
+                    ${c.code}
+                  </strong>
+                  <button
+                    type="button"
+                    onclick="copyPinOnly('${safeCode}', '${safeName}')"
+                    title="Copy Access PIN"
+                    aria-label="Copy Access PIN ${c.code}"
+                    class="min-w-[32px] min-h-[32px] rounded-lg bg-alabaster hover:bg-stone border border-hairline text-slateStone hover:text-obsidian flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-slateStone shrink-0">Package Limit</span>
+                <strong class="text-obsidian font-semibold tabular-nums">
+                  ${c.maxPicks} photos
+                </strong>
+              </div>
             </div>
           </div>
-          <button onclick="openInviteModal(${idx})">Prepare & Send Invite</button>
+
+          <button
+            type="button"
+            onclick="openInviteModal(${c.originalIdx})"
+            class="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-amberOchre hover:bg-amberHover text-crisp font-semibold text-xs sm:text-[13px] uppercase tracking-[0.12em] shadow-xs transition-all cursor-pointer"
+          >
+            Prepare &amp; Send Invite
+          </button>
         `;
         grid.appendChild(card);
       });
@@ -387,6 +725,12 @@ Let me know if you have any questions!
         return;
       }
 
+      if (isDemoMode) {
+        showToast(`Demo preview: Invite prepared for ${activeClient.clientName}!`);
+        closeModal();
+        return;
+      }
+
       const btn = document.getElementById("auto-send-btn");
       btn.disabled = true;
       btn.textContent = "Sending...";
@@ -417,9 +761,22 @@ Let me know if you have any questions!
     }
 
     async function copyInvite() {
-      const text = document.getElementById("invite-message").value;
-      await navigator.clipboard.writeText(text);
-      showToast("Invite link, PIN & instructions copied!");
+      const textarea = document.getElementById("invite-message");
+      const text = textarea.value;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          textarea.select();
+          textarea.setSelectionRange(0, 99999);
+          document.execCommand("copy");
+        }
+        showToast("Invite link, PIN & instructions copied!");
+      } catch (err) {
+        textarea.select();
+        document.execCommand("copy");
+        showToast("Invite link, PIN & instructions copied!");
+      }
     }
 
     function openMailApp() {
@@ -429,6 +786,12 @@ Let me know if you have any questions!
       const to = encodeURIComponent(activeClient.clientEmail || "");
       window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
     }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.getElementById("invite-modal").style.display === "flex") {
+        closeModal();
+      }
+    });
   </script>
 </body>
 </html>
