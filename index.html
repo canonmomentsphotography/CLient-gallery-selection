@@ -517,7 +517,7 @@
         const result = await res.json();
         if (!result.success) throw new Error("Submission failed on server.");
 
-        await emailjs.send("service_nqlvknd", "template_x9jiisq", {
+        await emailjs.send("service_nqlvknd", "template_k2f3e1v", {
           client_name: galleryData.clientName,
           message: `Proof selections submitted (${selectedFiles.length}/${galleryData.maxPicks}): ${selectedFiles.join(", ")}${notes ? " | Notes: " + notes : ""}`
         });
