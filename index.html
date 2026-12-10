@@ -2,54 +2,135 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Client Proofing | canon.moment.s</title>
+
+  <!-- Google Fonts: Playfair Display SC, Playfair Display, Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Playfair+Display+SC:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- EmailJS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <!-- Canon Moments (@cm) Design System Tokens -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF9F6',
+            crisp: '#FFFFFF',
+            stone: '#F2EFE9',
+            obsidian: '#18181B',
+            slateStone: '#6B7280',
+            amberOchre: '#C88A3B',
+            amberHover: '#B0762C',
+            forestSlate: '#2D4739',
+            hairline: '#E5E2DC',
+          },
+          fontFamily: {
+            display: ['"Playfair Display SC"', 'Georgia', 'serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            handwritten: ['"Caveat"', 'cursive'],
+          },
+          boxShadow: {
+            'editorial': '0 10px 30px -6px rgba(24, 24, 27, 0.06), 0 2px 6px -1px rgba(24, 24, 27, 0.03)',
+            'editorial-lg': '0 22px 48px -12px rgba(24, 24, 27, 0.12), 0 4px 14px -2px rgba(24, 24, 27, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
     :root {
-      --bg: #0f0f11;
-      --card: #18181c;
-      --border: #2a2a32;
-      --accent: #e0b0ff;
-      --accent-hover: #d196ff;
-      --text: #f4f4f6;
-      --muted: #9ca3af;
-      --danger: #f87171;
+      --bg-alabaster: #FAF9F6;
+      --surface-crisp: #FFFFFF;
+      --surface-stone: #F2EFE9;
+      --text-obsidian: #18181B;
+      --text-slate: #6B7280;
+      --accent-ochre: #C88A3B;
+      --accent-ochre-hover: #B0762C;
+      --accent-forest: #2D4739;
+      --border-hairline: #E5E2DC;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+    input, textarea {
+      user-select: text !important;
+      -webkit-user-select: text !important;
     }
 
+    html {
+      background-color: var(--bg-alabaster);
+      color: var(--text-obsidian);
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-alabaster);
+      color: var(--text-obsidian);
+      font-family: 'Playfair Display', Georgia, serif;
+      line-height: 1.5;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      overflow-x: hidden;
+    }
+
+    .fluid-h1 {
+      font-size: clamp(1.55rem, 3.8vw, 2.35rem);
+      line-height: 1.15;
+    }
+
+    .fluid-gallery-title {
+      font-size: clamp(1.1rem, 2.4vw, 1.45rem);
+      line-height: 1.2;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle Warm Paper Texture */
+    .editorial-grain {
+      background-image: radial-gradient(#E5E2DC 0.65px, transparent 0.65px);
+      background-size: 16px 16px;
+    }
+
+    /* Toast Notification */
     #toast {
       position: fixed;
-      bottom: 24px;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
       left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: #23232b;
-      color: var(--text);
-      border: 1px solid var(--accent);
-      padding: 12px 20px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 500;
+      transform: translateX(-50%) translateY(110px);
+      background: var(--text-obsidian);
+      color: var(--surface-crisp);
+      border: 1px solid var(--accent-ochre);
+      padding: 12px 22px;
+      border-radius: 9999px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 0.9rem;
       z-index: 100;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 14px 32px rgba(24, 24, 27, 0.25);
       opacity: 0;
-      transition: transform 0.25s ease, opacity 0.25s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
       pointer-events: none;
       text-align: center;
-      max-width: 90vw;
+      max-width: min(92vw, 480px);
     }
 
     #toast.show {
@@ -57,336 +138,337 @@
       opacity: 1;
     }
 
-    /* 1. PIN Login View */
-    #login-view {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 20px;
+    /* Proof Image Protection */
+    .photo-card img,
+    #lightbox img {
+      pointer-events: none;
+      -webkit-touch-callout: none;
     }
 
-    .login-box {
-      background: var(--card);
-      padding: 36px 28px;
-      border-radius: 16px;
-      width: 100%;
-      max-width: 400px;
-      text-align: center;
-      border: 1px solid var(--border);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-
-    .brand-tag {
-      letter-spacing: 0.08em;
-      font-size: 13px;
-      text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    input[type="password"],
-    textarea {
-      width: 100%;
-      padding: 13px 14px;
-      margin: 16px 0;
-      border-radius: 10px;
-      border: 1px solid #34343e;
-      background: #111115;
-      color: #fff;
-      font-size: 16px;
-      text-align: center;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input[type="password"]:focus,
-    textarea:focus {
-      border-color: var(--accent);
-    }
-
-    button {
-      background: var(--accent);
-      color: #111;
-      border: none;
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      font-size: 15px;
-      transition: background 0.15s, opacity 0.15s, border-color 0.15s;
-    }
-
-    button:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* 2. Sticky Gallery Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 15, 17, 0.92);
-      backdrop-filter: blur(12px);
-      padding: 14px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .counter-pill {
-      background: #23232b;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 14px;
-      border: 1px solid var(--border);
-    }
-
-    .counter-pill span {
-      color: var(--accent);
-    }
-
-    .filter-btn {
-      width: auto;
-      background: #23232b;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      font-size: 13px;
-      border-radius: 10px;
-    }
-
-    .filter-btn:hover:not(:disabled) {
-      background: #2d2d37;
-    }
-
-    .filter-btn.active {
-      background: rgba(224, 176, 255, 0.16);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .filter-btn.active:hover:not(:disabled) {
-      background: rgba(224, 176, 255, 0.24);
-    }
-
-    /* 3. Photo Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 18px;
-      padding: 24px;
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-
-    .empty-filter-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 64px 20px;
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 16px;
-      color: var(--muted);
-    }
-
+    /* Photo Card Selection Elevation */
     .photo-card {
       position: relative;
-      border-radius: 12px;
+      background: var(--surface-crisp);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 1rem;
       overflow: hidden;
-      background: var(--card);
-      border: 2px solid var(--border);
-      transition: transform 0.15s, border-color 0.15s;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      box-shadow: 0 4px 16px -4px rgba(24, 24, 27, 0.05);
+    }
+
+    .photo-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -6px rgba(24, 24, 27, 0.09);
     }
 
     .photo-card.selected {
-      border-color: var(--accent);
+      border-color: var(--accent-ochre);
+      box-shadow: 0 0 0 2px rgba(200, 138, 59, 0.22), 0 12px 28px -6px rgba(200, 138, 59, 0.18);
     }
 
     .photo-card img {
       width: 100%;
-      height: 260px;
+      aspect-ratio: 4 / 5;
       object-fit: cover;
       display: block;
-      pointer-events: none;
+      background-color: var(--surface-stone);
     }
 
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      font-size: 13px;
-      color: var(--muted);
+    @media (min-width: 640px) {
+      .photo-card img {
+        aspect-ratio: auto;
+        height: 280px;
+      }
     }
 
-    .select-btn {
-      width: auto;
-      padding: 6px 14px;
-      font-size: 12px;
-      background: #2a2a34;
-      color: #fff;
-      border-radius: 8px;
-    }
-
-    .photo-card.selected .select-btn {
-      background: var(--accent);
-      color: #111;
-    }
-
-    /* 4. Lightbox */
+    /* Lightbox Overlay */
     #lightbox {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.94);
+      background: rgba(24, 24, 27, 0.94);
+      backdrop-filter: blur(10px);
       z-index: 50;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
 
     #lightbox img {
-      max-height: 78vh;
+      max-height: 72dvh;
       max-width: 92vw;
-      border-radius: 10px;
-      pointer-events: none;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
-    .lb-meta {
-      margin-top: 10px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .lb-controls {
-      margin-top: 14px;
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    /* 5. Submit Modal */
+    /* Final Submission Modal */
     #submit-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(24, 24, 27, 0.62);
+      backdrop-filter: blur(6px);
       z-index: 40;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
 
-    .modal-content {
-      background: var(--card);
-      padding: 28px;
-      border-radius: 16px;
-      max-width: 440px;
-      width: 100%;
-      border: 1px solid var(--border);
+    @keyframes modalFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-animate {
+      animation: modalFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
-<body oncontextmenu="return false;">
+<body oncontextmenu="return false;" class="flex flex-col min-h-dvh">
 
-  <div id="toast"></div>
+  <!-- Toast Feedback Pill -->
+  <div id="toast" role="status" aria-live="polite"></div>
 
-  <!-- 1. PIN Login -->
-  <div id="login-view">
-    <div class="login-box">
-      <div class="brand-tag">canon.moment.s</div>
-      <h2 style="margin: 0 0 8px 0;">Client Proofing Portal</h2>
-      <p style="color: var(--muted); font-size: 14px; margin: 0;">
-        Enter your private access PIN to review and choose your top edits.
-      </p>
-      <input
-        type="password"
-        id="pin-input"
-        placeholder="Enter Access PIN"
-        onkeydown="if(event.key==='Enter') loadGallery()"
-      />
-      <button id="unlock-btn" onclick="loadGallery()">Unlock Proofs</button>
-      <p id="login-error" style="color: var(--danger); font-size: 13px; margin: 12px 0 0 0;"></p>
+  <!-- =====================================================================
+       1. PRIVATE PIN LOGIN VIEW
+       ===================================================================== -->
+  <div id="login-view" class="flex-grow flex flex-col items-center justify-center px-4 sm:px-6 py-10">
+    <div class="w-full max-w-[430px] bg-crisp border border-hairline rounded-2xl p-7 sm:p-9 shadow-editorial-lg text-center relative overflow-hidden">
+      <div class="editorial-grain absolute inset-0 opacity-35 pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="uppercase tracking-[0.22em] text-xs font-semibold text-amberOchre mb-1">
+          canon.moment.s
+        </div>
+        <h1 class="font-display font-bold fluid-h1 text-obsidian mb-2">
+          Client Proofing Portal
+        </h1>
+        <p class="text-slateStone text-sm sm:text-[15px] leading-relaxed mb-6">
+          Enter your private access PIN to review and choose your top edits.
+        </p>
+
+        <label for="pin-input" class="sr-only">Enter Access PIN</label>
+        <input
+          type="password"
+          id="pin-input"
+          autocomplete="one-time-code"
+          placeholder="Enter Access PIN"
+          onkeydown="if(event.key==='Enter') loadGallery()"
+          class="w-full min-h-[50px] px-4 py-3 mb-3.5 rounded-xl bg-alabaster border border-hairline text-obsidian placeholder:text-slateStone/70 text-base text-center tracking-[0.2em] font-serif focus:outline-none focus:border-amberOchre focus:ring-2 focus:ring-amberOchre/15 transition-all"
+        />
+
+        <button
+          id="unlock-btn"
+          type="button"
+          onclick="loadGallery()"
+          class="w-full min-h-[50px] px-6 py-3 rounded-xl bg-amberOchre hover:bg-amberHover disabled:opacity-55 disabled:cursor-not-allowed text-crisp font-serif font-semibold text-xs sm:text-sm uppercase tracking-[0.16em] shadow-sm transition-all cursor-pointer"
+        >
+          Unlock Proofs
+        </button>
+
+        <p id="login-error" role="alert" class="text-[#B91C1C] text-xs sm:text-sm mt-3.5 empty:hidden"></p>
+
+        <!-- Subtle Demo Preview Trigger for Offline Layout Inspection -->
+        <div class="mt-5 pt-4 border-t border-hairline/80">
+          <button
+            type="button"
+            onclick="loadDemoGallery()"
+            class="text-xs text-slateStone hover:text-amberOchre underline underline-offset-4 transition-colors cursor-pointer py-1"
+          >
+            Preview Demo Proofing Sheet
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- 2. Proofing Gallery -->
-  <div id="gallery-view" style="display: none;">
-    <header>
-      <div>
-        <strong id="client-title" style="font-size: 16px;">Client Proofs</strong>
-        <div style="font-size: 12px; color: var(--muted);">
-          Tap a photo to enlarge • Tap Select to add to your final picks
+  <!-- =====================================================================
+       2. PROOFING GALLERY VIEW
+       ===================================================================== -->
+  <div id="gallery-view" style="display: none;" class="flex-grow flex flex-col">
+
+    <!-- Sticky Editorial Header -->
+    <header class="sticky top-0 z-20 bg-alabaster/95 backdrop-blur-md border-b border-hairline">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3.5">
+
+        <!-- Client Session Title & Instructions -->
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] uppercase tracking-[0.2em] font-semibold text-amberOchre">canon.moment.s</span>
+            <span id="demo-badge" class="hidden px-2 py-0.5 rounded-full bg-stone border border-hairline text-[10px] uppercase tracking-wider text-slateStone">
+              Demo Mode
+            </span>
+          </div>
+          <h2 id="client-title" class="font-display font-bold fluid-gallery-title text-obsidian mt-0.5">
+            Client Proofs
+          </h2>
+          <p class="text-xs sm:text-[13px] text-slateStone mt-0.5">
+            Tap a photo to enlarge &bull; Tap Select to add to your final picks
+          </p>
         </div>
-      </div>
-      <div class="header-actions">
-        <div class="counter-pill">
-          Selected: <span id="pick-count">0</span> / <span id="max-picks">0</span>
+
+        <!-- Counter Pill, Shortlist Filter & Submit Action -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <!-- Selected Counter Pill -->
+          <div class="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-stone border border-hairline text-xs sm:text-sm font-semibold text-obsidian tabular-nums">
+            <span>Selected:</span>
+            <span id="pick-count" class="text-amberOchre font-bold">0</span>
+            <span class="text-slateStone">/</span>
+            <span id="max-picks" class="text-obsidian">0</span>
+          </div>
+
+          <!-- Show Selected Only Toggle -->
+          <button
+            id="filter-btn"
+            type="button"
+            onclick="toggleSelectedFilter()"
+            class="min-h-[44px] px-4 py-2 rounded-xl bg-crisp hover:bg-stone text-obsidian border border-hairline text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+          >
+            Show Selected Only
+          </button>
+
+          <!-- Review & Submit Button -->
+          <button
+            type="button"
+            onclick="openSubmitModal()"
+            class="min-h-[44px] px-5 py-2 rounded-xl bg-amberOchre hover:bg-amberHover text-crisp font-semibold text-xs sm:text-sm uppercase tracking-[0.12em] shadow-xs transition-all cursor-pointer ml-auto sm:ml-0"
+          >
+            Review &amp; Submit
+          </button>
         </div>
-        <button id="filter-btn" class="filter-btn" onclick="toggleSelectedFilter()">
-          Show Selected Only
-        </button>
-        <button style="width: auto;" onclick="openSubmitModal()">Review & Submit</button>
       </div>
     </header>
-    <div class="grid" id="photo-grid"></div>
+
+    <!-- Responsive Proof Grid -->
+    <main class="flex-grow max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div id="photo-grid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6"></div>
+    </main>
+
   </div>
 
-  <!-- 3. Lightbox Preview -->
-  <div id="lightbox" onclick="closeLightbox(event)">
+  <!-- =====================================================================
+       3. FULL-SCREEN LIGHTBOX PREVIEW
+       ===================================================================== -->
+  <div id="lightbox" onclick="closeLightbox(event)" role="dialog" aria-modal="true" aria-label="Proof Image Preview">
     <img id="lb-img" src="" alt="Proof Preview" />
-    <div id="lb-filename" class="lb-meta"></div>
-    <div class="lb-controls">
-      <button style="width: auto; background: #2a2a34; color: #fff;" onclick="stepLightbox(-1)">← Prev</button>
-      <button id="lb-select-btn" style="width: auto;" onclick="toggleCurrentLightboxPick()">Select Photo</button>
-      <button style="width: auto; background: #2a2a34; color: #fff;" onclick="stepLightbox(1)">Next →</button>
-      <button style="width: auto; background: #333; color: #fff;" onclick="hideLightbox()">Close</button>
+    <div id="lb-filename" class="mt-3 text-xs sm:text-sm text-alabaster/85 font-serif tracking-wide tabular-nums"></div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 max-w-full">
+      <button
+        type="button"
+        onclick="stepLightbox(-1)"
+        class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-crisp/12 hover:bg-crisp/20 text-crisp border border-crisp/20 text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+      >
+        &larr; Prev
+      </button>
+
+      <button
+        id="lb-select-btn"
+        type="button"
+        onclick="toggleCurrentLightboxPick()"
+        class="min-h-[44px] px-5 sm:px-6 py-2.5 rounded-xl bg-amberOchre text-crisp text-xs sm:text-sm font-semibold uppercase tracking-[0.1em] transition-all cursor-pointer"
+      >
+        Select Photo
+      </button>
+
+      <button
+        type="button"
+        onclick="stepLightbox(1)"
+        class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-crisp/12 hover:bg-crisp/20 text-crisp border border-crisp/20 text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+      >
+        Next &rarr;
+      </button>
+
+      <button
+        type="button"
+        onclick="hideLightbox()"
+        class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-obsidian hover:bg-obsidian/80 text-alabaster/80 border border-crisp/15 text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+      >
+        Close
+      </button>
     </div>
   </div>
 
-  <!-- 4. Final Submission Modal -->
-  <div id="submit-modal">
-    <div class="modal-content">
-      <h3 style="margin-top: 0;">Confirm Your Top Choices</h3>
-      <p style="font-size: 14px; color: var(--muted);">
-        You selected <strong id="final-count" style="color: var(--accent);">0</strong> of <strong id="final-max">0</strong> images.
-        Once submitted, your gallery locks and moves straight into Color Grading.
+  <!-- =====================================================================
+       4. FINAL SUBMISSION CONFIRMATION MODAL
+       ===================================================================== -->
+  <div id="submit-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="w-full max-w-[460px] bg-crisp border border-hairline rounded-2xl p-6 sm:p-8 shadow-editorial-lg modal-animate">
+      <span class="uppercase tracking-[0.2em] text-[11px] font-semibold text-amberOchre block mb-1">
+        Final Confirmation
+      </span>
+      <h3 id="modal-heading" class="font-display font-bold text-xl sm:text-2xl text-obsidian mb-2.5">
+        Confirm Your Top Choices
+      </h3>
+      <p class="text-sm sm:text-[15px] text-slateStone leading-relaxed mb-4">
+        You selected <strong id="final-count" class="text-amberOchre font-bold tabular-nums">0</strong> of
+        <strong id="final-max" class="text-obsidian font-bold tabular-nums">0</strong> images.
+        Once submitted, your gallery locks and moves straight into <span class="text-obsidian font-semibold">Color Grading</span>.
       </p>
+
+      <label for="client-notes" class="block text-xs uppercase tracking-[0.14em] font-semibold text-slateStone mb-1.5">
+        Retouching or Cropping Notes <span class="font-normal italic lowercase">(optional)</span>
+      </label>
       <textarea
         id="client-notes"
         rows="3"
         placeholder="Any specific retouching notes or cropping requests? (Optional)"
-        style="text-align: left; font-size: 14px; user-select: text; -webkit-user-select: text;"
+        class="w-full p-3.5 mb-5 rounded-xl bg-alabaster border border-hairline text-obsidian placeholder:text-slateStone/70 text-base sm:text-sm font-serif text-left focus:outline-none focus:border-amberOchre focus:ring-2 focus:ring-amberOchre/15 transition-all"
       ></textarea>
-      <div style="display: flex; gap: 10px;">
-        <button style="background: #2a2a34; color: #fff;" onclick="document.getElementById('submit-modal').style.display='none'">Back</button>
-        <button id="confirm-submit-btn" onclick="submitSelections()">Confirm & Send</button>
+
+      <div class="flex flex-col-reverse sm:flex-row gap-2.5 sm:gap-3">
+        <button
+          type="button"
+          onclick="document.getElementById('submit-modal').style.display='none'"
+          class="w-full sm:w-auto sm:flex-1 min-h-[48px] px-5 py-3 rounded-xl bg-stone hover:bg-hairline/70 text-obsidian font-semibold text-xs sm:text-sm uppercase tracking-[0.12em] transition-all cursor-pointer"
+        >
+          Back
+        </button>
+        <button
+          id="confirm-submit-btn"
+          type="button"
+          onclick="submitSelections()"
+          class="w-full sm:w-auto sm:flex-[1.4] min-h-[48px] px-6 py-3 rounded-xl bg-amberOchre hover:bg-amberHover disabled:opacity-55 disabled:cursor-not-allowed text-crisp font-semibold text-xs sm:text-sm uppercase tracking-[0.14em] shadow-sm transition-all cursor-pointer"
+        >
+          Confirm &amp; Send
+        </button>
       </div>
     </div>
   </div>
 
+  <!-- Minimalist Canon Moments Studio Footer -->
+  <footer class="w-full border-t border-hairline bg-crisp/85 mt-auto">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slateStone">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-obsidian tracking-wider">Canon Moments</span>
+        <span>&bull;</span>
+        <span class="font-handwritten text-base text-amberOchre">Turning Moments into memories</span>
+      </div>
+      <nav aria-label="Canon Moments Links" class="flex flex-wrap items-center justify-center gap-4">
+        <a href="https://canon-moments.mypixieset.com/portfolio/" target="_blank" rel="noopener noreferrer" class="hover:text-amberOchre transition-colors py-1">
+          Portfolio ↗
+        </a>
+        <a href="https://instagram.com/canon.moment.s" target="_blank" rel="noopener noreferrer" class="hover:text-amberOchre transition-colors py-1">
+          @canon.moment.s
+        </a>
+        <a href="mailto:canonmomentsphotography@gmail.com" class="hover:text-amberOchre transition-colors py-1">
+          canonmomentsphotography@gmail.com
+        </a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       EXACT APPS SCRIPT & EMAILJS CLIENT PROOFING LOGIC
+       ===================================================================== -->
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcEeexjEVYpaA2qnQUTCNAqdBoQuPoJIr_i6AIoT_oO4Rrwls3AP6J8Z3faSswNzQC/exec";
     const PROOFING_TEMPLATE_ID = "template_k2f3e1v";
@@ -398,6 +480,7 @@
     let showSelectedOnly = false;
     let activeLightboxIndex = null;
     let toastTimer = null;
+    let isDemoMode = false;
 
     window.addEventListener("DOMContentLoaded", () => {
       const urlPin = new URLSearchParams(window.location.search).get("pin");
@@ -423,6 +506,9 @@
       const btn = document.getElementById("unlock-btn");
       if (!code) return;
 
+      isDemoMode = false;
+      document.getElementById("demo-badge").classList.add("hidden");
+
       btn.disabled = true;
       btn.textContent = "Unlocking Gallery...";
       errEl.textContent = "";
@@ -439,12 +525,64 @@
         renderGrid();
 
         document.getElementById("login-view").style.display = "none";
-        document.getElementById("gallery-view").style.display = "block";
+        document.getElementById("gallery-view").style.display = "flex";
       } catch (err) {
         errEl.textContent = err.message;
         btn.disabled = false;
         btn.textContent = "Unlock Proofs";
       }
+    }
+
+    // Optional offline UI preview helper using bespoke editorial SVG proof frames
+    function loadDemoGallery() {
+      isDemoMode = true;
+      currentCode = "DEMO-2026";
+      selectedSet.clear();
+      showSelectedOnly = false;
+
+      const makeProofSvg = (frameNum, palette) => {
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='750' viewBox='0 0 600 750'>
+          <defs>
+            <linearGradient id='g${frameNum}' x1='0%' y1='0%' x2='100%' y2='100%'>
+              <stop offset='0%' stop-color='${palette[0]}'/>
+              <stop offset='100%' stop-color='${palette[1]}'/>
+            </linearGradient>
+          </defs>
+          <rect width='600' height='750' fill='url(#g${frameNum})'/>
+          <circle cx='300' cy='290' r='135' fill='none' stroke='#FAF9F6' stroke-opacity='0.38' stroke-width='1.5'/>
+          <circle cx='300' cy='290' r='92' fill='#FAF9F6' fill-opacity='0.14'/>
+          <text x='300' y='525' text-anchor='middle' fill='#FAF9F6' font-family='Georgia, serif' font-size='22' letter-spacing='4'>CANON MOMENTS</text>
+          <text x='300' y='562' text-anchor='middle' fill='#FAF9F6' fill-opacity='0.82' font-family='Georgia, serif' font-style='italic' font-size='18'>Unedited Proof Frame #0${frameNum}</text>
+        </svg>`;
+        return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+      };
+
+      const palettes = [
+        ['#C88A3B', '#7C5324'],
+        ['#2D4739', '#1D2F26'],
+        ['#B88B58', '#6B523B'],
+        ['#4B5D52', '#26332B'],
+        ['#A67B5B', '#5C4033'],
+        ['#3D4F47', '#1E2924']
+      ];
+
+      galleryData = {
+        clientName: "Maya & Jordan",
+        clientEmail: "maya.jordan@example.com",
+        maxPicks: 4,
+        images: palettes.map((pal, i) => ({
+          name: `CM_PROOF_00${i + 1}.JPG`,
+          src: makeProofSvg(i + 1, pal)
+        }))
+      };
+
+      document.getElementById("demo-badge").classList.remove("hidden");
+      document.getElementById("client-title").textContent = `${galleryData.clientName} — Proofing Gallery`;
+      document.getElementById("max-picks").textContent = galleryData.maxPicks;
+      renderGrid();
+
+      document.getElementById("login-view").style.display = "none";
+      document.getElementById("gallery-view").style.display = "flex";
     }
 
     function toggleSelectedFilter() {
@@ -460,10 +598,10 @@
     function updateFilterButtonUI() {
       const filterBtn = document.getElementById("filter-btn");
       if (showSelectedOnly) {
-        filterBtn.classList.add("active");
+        filterBtn.className = "min-h-[44px] px-4 py-2 rounded-xl bg-amberOchre/15 text-amberOchre border border-amberOchre text-xs sm:text-sm font-semibold transition-all cursor-pointer tabular-nums";
         filterBtn.textContent = `Showing Selected (${selectedSet.size})`;
       } else {
-        filterBtn.classList.remove("active");
+        filterBtn.className = "min-h-[44px] px-4 py-2 rounded-xl bg-crisp hover:bg-stone text-obsidian border border-hairline text-xs sm:text-sm font-semibold transition-all cursor-pointer";
         filterBtn.textContent = "Show Selected Only";
       }
     }
@@ -482,12 +620,29 @@
         const card = document.createElement("div");
         card.className = `photo-card ${isSelected ? "selected" : ""}`;
         card.innerHTML = `
-          <div onclick="openLightbox(${idx})" style="cursor: zoom-in;">
+          <div onclick="openLightbox(${idx})" style="cursor: zoom-in;" class="relative group overflow-hidden bg-stone">
             <img src="${img.src}" alt="${img.name}" loading="lazy" />
+            ${isSelected ? `
+              <div class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-amberOchre text-crisp flex items-center justify-center shadow-md">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+            ` : ""}
           </div>
-          <div class="card-footer">
-            <span>${img.name}</span>
-            <button class="select-btn" onclick="togglePick('${img.name}')">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-2.5 sm:p-3 bg-crisp border-t border-hairline/70">
+            <span class="text-[11px] sm:text-xs text-slateStone truncate font-medium tracking-wide" title="${img.name}">
+              ${img.name}
+            </span>
+            <button
+              type="button"
+              onclick="togglePick('${img.name}')"
+              class="min-h-[38px] w-full sm:w-auto px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
+                isSelected
+                  ? "bg-amberOchre text-crisp shadow-xs"
+                  : "bg-stone hover:bg-hairline/80 text-obsidian border border-hairline"
+              }"
+            >
               ${isSelected ? "✓ Selected" : "Select"}
             </button>
           </div>
@@ -497,9 +652,15 @@
 
       if (showSelectedOnly && renderedCount === 0) {
         grid.innerHTML = `
-          <div class="empty-filter-state">
-            <p style="margin: 0 0 14px 0;">No photos are currently selected.</p>
-            <button style="width: auto;" onclick="toggleSelectedFilter()">Show All Proofs</button>
+          <div class="col-span-full text-center py-16 px-5 bg-crisp border border-dashed border-hairline rounded-2xl">
+            <p class="text-slateStone text-base mb-4">No photos are currently selected.</p>
+            <button
+              type="button"
+              onclick="toggleSelectedFilter()"
+              class="min-h-[44px] px-6 py-2.5 rounded-xl bg-amberOchre hover:bg-amberHover text-crisp text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] transition-all cursor-pointer"
+            >
+              Show All Proofs
+            </button>
           </div>
         `;
       }
@@ -546,8 +707,11 @@
       const btn = document.getElementById("lb-select-btn");
       const selected = selectedSet.has(img.name);
       btn.textContent = selected ? "✓ Selected" : "Select Photo";
-      btn.style.background = selected ? "var(--accent)" : "#2a2a34";
-      btn.style.color = selected ? "#111" : "#fff";
+      if (selected) {
+        btn.className = "min-h-[44px] px-5 sm:px-6 py-2.5 rounded-xl bg-amberOchre text-crisp text-xs sm:text-sm font-semibold uppercase tracking-[0.1em] shadow-md transition-all cursor-pointer";
+      } else {
+        btn.className = "min-h-[44px] px-5 sm:px-6 py-2.5 rounded-xl bg-crisp hover:bg-stone text-obsidian text-xs sm:text-sm font-semibold uppercase tracking-[0.1em] transition-all cursor-pointer";
+      }
     }
 
     function stepLightbox(dir) {
@@ -587,6 +751,35 @@
       document.getElementById("submit-modal").style.display = "flex";
     }
 
+    function renderLockedConfirmation(selectedFilesCount) {
+      document.body.innerHTML = `
+        <div class="min-h-dvh bg-alabaster text-obsidian flex items-center justify-center px-4 py-10">
+          <div class="w-full max-w-[460px] bg-crisp border border-hairline rounded-2xl p-7 sm:p-10 shadow-editorial-lg text-center">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-forestSlate text-crisp mb-4 shadow-sm">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="text-amberOchre text-xs font-semibold tracking-[0.22em] uppercase mb-1.5">
+              canon.moment.s
+            </div>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-obsidian mb-3">
+              Selections Locked In!
+            </h2>
+            <p class="text-slateStone text-sm sm:text-base leading-relaxed mb-6">
+              Thank you, <strong class="text-obsidian">${galleryData.clientName}</strong>. Your ${selectedFilesCount} top choices have been received, and your gallery status has automatically moved to <strong class="text-forestSlate">Stage 3: Color Grading</strong>.
+            </p>
+            <div class="bg-stone border border-hairline rounded-xl p-4 text-sm text-obsidian mb-5">
+              Estimated Delivery: <strong class="text-amberOchre">7 Days</strong>
+            </div>
+            <p class="font-handwritten text-xl text-slateStone">
+              Turning Moments into memories &bull; @canon.moment.s
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
     async function submitSelections() {
       const btn = document.getElementById("confirm-submit-btn");
       btn.disabled = true;
@@ -594,6 +787,13 @@
 
       const selectedFiles = Array.from(selectedSet);
       const notes = document.getElementById("client-notes").value.trim();
+
+      if (isDemoMode) {
+        setTimeout(() => {
+          renderLockedConfirmation(selectedFiles.length);
+        }, 450);
+        return;
+      }
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
@@ -612,9 +812,9 @@
 
         const previews = result.previews || [];
         const previewsHtml = previews.map(p => `
-          <div style="display:inline-block;width:150px;margin:6px;background:#18181c;border:1px solid #2a2a32;border-radius:8px;overflow:hidden;vertical-align:top;text-align:center;">
+          <div style="display:inline-block;width:150px;margin:6px;background:#FAF9F6;border:1px solid #E5E2DC;border-radius:8px;overflow:hidden;vertical-align:top;text-align:center;">
             <img src="${p.thumbUrl}" alt="${p.name}" style="width:150px;height:150px;object-fit:cover;display:block;" />
-            <div style="padding:6px;font-size:11px;color:#e0b0ff;font-family:monospace;word-break:break-all;">${p.name}</div>
+            <div style="padding:6px;font-size:11px;color:#C88A3B;font-family:monospace;word-break:break-all;">${p.name}</div>
           </div>
         `).join("");
 
@@ -626,26 +826,14 @@
             selected_count: selectedFiles.length,
             max_picks: galleryData.maxPicks,
             selected_files: selectedFiles.join("\n"),
-            selected_previews_html: previewsHtml || "<p style='color:#9ca3af;font-size:13px;'>No previews generated.</p>",
+            selected_previews_html: previewsHtml || "<p style='color:#6B7280;font-size:13px;'>No previews generated.</p>",
             client_notes: notes || "None"
           });
         } catch (emailErr) {
           console.warn("EmailJS alert skipped:", emailErr);
         }
 
-        document.body.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;">
-            <div style="background:#18181c;border:1px solid #2a2a32;padding:36px 28px;border-radius:16px;max-width:440px;">
-              <div style="color:#e0b0ff;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">canon.moment.s</div>
-              <h2 style="margin:0 0 10px 0;">Selections Locked In!</h2>
-              <p style="color:#9ca3af;font-size:14px;margin:0 0 18px 0;">
-                Thank you, <strong style="color:#fff;">${galleryData.clientName}</strong>. Your ${selectedFiles.length} top choices have been received, and your gallery status has automatically moved to <strong>Stage 3: Color Grading</strong>.
-              </p>
-              <div style="background:#111115;border:1px solid #2a2a32;border-radius:10px;padding:12px;font-size:13px;color:#d1d5db;">
-                Estimated Delivery: <strong>7 Days</strong>
-              </div>
-            </div>
-          </div>`;
+        renderLockedConfirmation(selectedFiles.length);
       } catch (err) {
         showToast(err.message || "Something went wrong submitting your picks.");
         btn.disabled = false;
