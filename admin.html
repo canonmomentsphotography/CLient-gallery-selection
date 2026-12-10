@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proofing Admin | canon.moment.s</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f0f11;
+      --card: #18181c;
+      --border: #2a2a32;
+      --accent: #e0b0ff;
+      --accent-hover: #d196ff;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --success: #4ade80;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #23232b;
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 100;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Login */
+    #login-view {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .login-box {
+      background: var(--card);
+      padding: 36px 28px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 13px;
+      margin: 16px 0;
+      border-radius: 10px;
+      border: 1px solid #34343e;
+      background: #111115;
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+    }
+
+    input[type="password"]:focus { border-color: var(--accent); }
+
+    button {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 15, 17, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Client Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      padding: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .client-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.15s;
+    }
+
+    .client-card:hover { border-color: var(--accent); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge.open {
+      background: rgba(224, 176, 255, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(224, 176, 255, 0.35);
+    }
+
+    .badge.submitted {
+      background: rgba(74, 222, 128, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+
+    .meta-list {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-list strong { color: var(--text); }
+
+    /* Modal */
+    #invite-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: var(--card);
+      padding: 24px;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      border: 1px solid var(--border);
+    }
+
+    textarea {
+      width: 100%;
+      background: #111115;
+      color: var(--text);
+      border: 1px solid #34343e;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 12px 0 16px 0;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      background: #2a2a34;
+      color: #fff;
+    }
+
+    .btn-secondary:hover:not(:disabled) { background: #363642; }
+  </style>
+</head>
+<body>
+
+  <div id="toast"></div>
+
+  <!-- 1. Admin Login -->
+  <div id="login-view">
+    <div class="login-box">
+      <div style="color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">canon.moment.s</div>
+      <h2 style="margin: 6px 0;">Proofing Admin</h2>
+      <p style="color: var(--muted); font-size: 14px; margin: 0;">Enter your Admin PIN to manage client galleries and send invites.</p>
+      <input type="password" id="admin-pin" placeholder="Admin PIN" onkeydown="if(event.key==='Enter') loadClients()" />
+      <button id="login-btn" style="width: 100%;" onclick="loadClients()">Open Dashboard</button>
+      <p id="login-error" style="color: var(--danger); font-size: 13px; margin: 12px 0 0 0;"></p>
+    </div>
+  </div>
+
+  <!-- 2. Client Cards View -->
+  <div id="dashboard-view" style="display: none;">
+    <header>
+      <div>
+        <strong style="font-size: 16px;">Client Proofing Galleries</strong>
+        <div style="font-size: 12px; color: var(--muted);">Select a client card to send their portal link, PIN & instructions</div>
+      </div>
+      <button class="btn-secondary" onclick="loadClients()">↻ Refresh</button>
+    </header>
+    <div class="grid" id="client-grid"></div>
+  </div>
+
+  <!-- 3. Send Invite Modal -->
+  <div id="invite-modal" onclick="if(event.target.id==='invite-modal') closeModal()">
+    <div class="modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="margin: 0;" id="modal-client-name">Client Invite</h3>
+        <button class="btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="closeModal()">✕</button>
+      </div>
+      <p style="font-size: 13px; color: var(--muted); margin: 6px 0 0 0;" id="modal-client-email"></p>
+
+      <textarea id="invite-message" rows="9"></textarea>
+
+      <div class="btn-row">
+        <button style="flex: 1;" onclick="copyInvite()">Copy Message</button>
+        <button style="flex: 1;" class="btn-secondary" onclick="openMailApp()">Open Email App</button>
+        <button id="emailjs-send-btn" style="flex: 1;" onclick="sendViaEmailJS()">Send via EmailJS</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcEeexjEVYpaA2qnQUTCNAqdBoQuPoJIr_i6AIoT_oO4Rrwls3AP6J8Z3faSswNzQC/exec";
+    // Optional: If you create a dedicated client-invite template in EmailJS with {{to_email}}, {{to_name}}, and {{message}}, put its ID here:
+    const CLIENT_INVITE_TEMPLATE_ID = "";
+    emailjs.init("uN6ugtrZOW7TRz5H1");
+
+    let adminCode = "";
+    let clientsList = [];
+    let activeClient = null;
+    let toastTimer = null;
+
+    // Automatically detects your live Cloudflare Pages root URL
+    const PORTAL_BASE_URL = window.location.href.replace(/\/admin(\.html)?(\?.*)?$/i, "/");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+    }
+
+    async function loadClients() {
+      const inputPin = document.getElementById("admin-pin").value.trim();
+      if (inputPin) adminCode = inputPin;
+      if (!adminCode) return;
+
+      const btn = document.getElementById("login-btn");
+      const errEl = document.getElementById("login-error");
+      btn.disabled = true;
+      btn.textContent = "Loading Clients...";
+      errEl.textContent = "";
+
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=admin&adminCode=${encodeURIComponent(adminCode)}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        clientsList = data.clients || [];
+        renderClients();
+
+        document.getElementById("login-view").style.display = "none";
+        document.getElementById("dashboard-view").style.display = "block";
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Open Dashboard";
+      }
+    }
+
+    function renderClients() {
+      const grid = document.getElementById("client-grid");
+      grid.innerHTML = "";
+
+      if (clientsList.length === 0) {
+        grid.innerHTML = `<p style="color: var(--muted);">No clients found in Client_Selection.</p>`;
+        return;
+      }
+
+      clientsList.forEach((c, idx) => {
+        const isSubmitted = c.status.toLowerCase().includes("submit");
+        const card = document.createElement("div");
+        card.className = "client-card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <strong style="font-size: 16px;">${c.clientName}</strong>
+              <span class="badge ${isSubmitted ? "submitted" : "open"}">${c.status}</span>
+            </div>
+            <div class="meta-list" style="margin-top: 10px;">
+              <div>Email: <strong>${c.clientEmail || "Not set"}</strong></div>
+              <div>Access PIN: <strong style="color: var(--accent); font-family: monospace;">${c.code}</strong></div>
+              <div>Package Limit: <strong>${c.maxPicks} photos</strong></div>
+            </div>
+          </div>
+          <button onclick="openInviteModal(${idx})">Prepare & Send Invite</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openInviteModal(idx) {
+      activeClient = clientsList[idx];
+      const magicLink = `${PORTAL_BASE_URL}?pin=${encodeURIComponent(activeClient.code)}`;
+
+      document.getElementById("modal-client-name").textContent = activeClient.clientName;
+      document.getElementById("modal-client-email").textContent = activeClient.clientEmail || "No email listed in sheet";
+
+      document.getElementById("invite-message").value =
+`Hi ${activeClient.clientName},
+
+Your proofing gallery from canon.moment.s is ready!
+
+1. Open your private gallery: ${magicLink}
+2. Enter your Access PIN if prompted: ${activeClient.code}
+3. Tap any photo to enlarge it, and tap "Select" on your top ${activeClient.maxPicks} favourites.
+4. Once you've chosen your ${activeClient.maxPicks} picks, tap "Review & Submit" at the top right to lock them in for colour grading!
+
+Let me know if you have any questions!
+— Hirwa | canon.moment.s`;
+
+      const emailjsBtn = document.getElementById("emailjs-send-btn");
+      emailjsBtn.style.display = CLIENT_INVITE_TEMPLATE_ID ? "inline-block" : "none";
+
+      document.getElementById("invite-modal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("invite-modal").style.display = "none";
+      activeClient = null;
+    }
+
+    async function copyInvite() {
+      const text = document.getElementById("invite-message").value;
+      await navigator.clipboard.writeText(text);
+      showToast("Invite link, PIN & instructions copied!");
+    }
+
+    function openMailApp() {
+      if (!activeClient) return;
+      const subject = encodeURIComponent(`Your Proofing Gallery is Ready | canon.moment.s`);
+      const body = encodeURIComponent(document.getElementById("invite-message").value);
+      const to = encodeURIComponent(activeClient.clientEmail || "");
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    }
+
+    async function sendViaEmailJS() {
+      if (!activeClient || !activeClient.clientEmail) {
+        showToast("No client email found in Column C.");
+        return;
+      }
+      const btn = document.getElementById("emailjs-send-btn");
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+
+      try {
+        await emailjs.send("service_nqlvknd", CLIENT_INVITE_TEMPLATE_ID, {
+          to_email: activeClient.clientEmail,
+          to_name: activeClient.clientName,
+          message: document.getElementById("invite-message").value
+        });
+        showToast(`Invite emailed to ${activeClient.clientName}!`);
+        closeModal();
+      } catch (err) {
+        showToast("Failed to send via EmailJS.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send via EmailJS";
+      }
+    }
+  </script>
+</body>
+</html>
