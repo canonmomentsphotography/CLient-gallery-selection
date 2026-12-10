@@ -31,7 +31,6 @@
       line-height: 1.5;
     }
 
-    /* Custom Toast Notification */
     #toast {
       position: fixed;
       bottom: 24px;
@@ -312,7 +311,6 @@
 </head>
 <body oncontextmenu="return false;">
 
-  <!-- Toast Banner -->
   <div id="toast"></div>
 
   <!-- 1. PIN Login -->
@@ -400,6 +398,15 @@
     let showSelectedOnly = false;
     let activeLightboxIndex = null;
     let toastTimer = null;
+
+    // Auto-fill and unlock if opened via magic link (?pin=XXXX)
+    window.addEventListener("DOMContentLoaded", () => {
+      const urlPin = new URLSearchParams(window.location.search).get("pin");
+      if (urlPin) {
+        document.getElementById("pin-input").value = urlPin;
+        loadGallery();
+      }
+    });
 
     function showToast(message) {
       const toast = document.getElementById("toast");
@@ -505,7 +512,6 @@
     function togglePick(filename) {
       if (selectedSet.has(filename)) {
         selectedSet.delete(filename);
-        // Automatically return to full gallery if the last pick is removed while filtered
         if (showSelectedOnly && selectedSet.size === 0) {
           showSelectedOnly = false;
           updateFilterButtonUI();
@@ -561,7 +567,6 @@
       if (e.target.id === "lightbox") hideLightbox();
     }
 
-    // Keyboard navigation for Lightbox (Left/Right arrows, Escape, Spacebar)
     document.addEventListener("keydown", (e) => {
       if (activeLightboxIndex === null) return;
       if (e.key === "ArrowLeft") stepLightbox(-1);
@@ -606,7 +611,6 @@
         const result = await res.json();
         if (!result.success) throw new Error(result.error || "Submission failed on server.");
 
-        // Build HTML thumbnail cards for EmailJS template_k2f3e1v
         const previews = result.previews || [];
         const previewsHtml = previews.map(p => `
           <div style="display:inline-block;width:150px;margin:6px;background:#18181c;border:1px solid #2a2a32;border-radius:8px;overflow:hidden;vertical-align:top;text-align:center;">
