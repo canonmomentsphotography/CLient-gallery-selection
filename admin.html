@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Proofing Admin | canon.moment.s</title>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     :root {
       --bg: #0f0f11;
@@ -44,6 +43,8 @@
       opacity: 0;
       transition: transform 0.25s ease, opacity 0.25s ease;
       pointer-events: none;
+      text-align: center;
+      max-width: 90vw;
     }
 
     #toast.show {
@@ -267,25 +268,21 @@
       <textarea id="invite-message" rows="9"></textarea>
 
       <div class="btn-row">
-        <button style="flex: 1;" onclick="copyInvite()">Copy Message</button>
-        <button style="flex: 1;" class="btn-secondary" onclick="openMailApp()">Open Email App</button>
-        <button id="emailjs-send-btn" style="flex: 1;" onclick="sendViaEmailJS()">Send via EmailJS</button>
+        <button id="auto-send-btn" style="flex: 1;" onclick="autoSendInvite()">Auto-Send Email</button>
+        <button style="flex: 1;" class="btn-secondary" onclick="copyInvite()">Copy Text</button>
+        <button style="flex: 1;" class="btn-secondary" onclick="openMailApp()">Open Mail App</button>
       </div>
     </div>
   </div>
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcEeexjEVYpaA2qnQUTCNAqdBoQuPoJIr_i6AIoT_oO4Rrwls3AP6J8Z3faSswNzQC/exec";
-    // Optional: If you create a dedicated client-invite template in EmailJS with {{to_email}}, {{to_name}}, and {{message}}, put its ID here:
-    const CLIENT_INVITE_TEMPLATE_ID = "";
-    emailjs.init("uN6ugtrZOW7TRz5H1");
 
     let adminCode = "";
     let clientsList = [];
     let activeClient = null;
     let toastTimer = null;
 
-    // Automatically detects your live Cloudflare Pages root URL
     const PORTAL_BASE_URL = window.location.href.replace(/\/admin(\.html)?(\?.*)?$/i, "/");
 
     function showToast(msg) {
@@ -293,7 +290,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
     }
 
     async function loadClients() {
@@ -376,15 +373,47 @@ Your proofing gallery from canon.moment.s is ready!
 Let me know if you have any questions!
 — Hirwa | canon.moment.s`;
 
-      const emailjsBtn = document.getElementById("emailjs-send-btn");
-      emailjsBtn.style.display = CLIENT_INVITE_TEMPLATE_ID ? "inline-block" : "none";
-
       document.getElementById("invite-modal").style.display = "flex";
     }
 
     function closeModal() {
       document.getElementById("invite-modal").style.display = "none";
       activeClient = null;
+    }
+
+    async function autoSendInvite() {
+      if (!activeClient || !activeClient.clientEmail || !activeClient.clientEmail.includes("@")) {
+        showToast("No valid client email found for this card.");
+        return;
+      }
+
+      const btn = document.getElementById("auto-send-btn");
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "sendInvite",
+            adminCode: adminCode,
+            toEmail: activeClient.clientEmail,
+            message: document.getElementById("invite-message").value
+          })
+        });
+
+        const result = await res.json();
+        if (!result.success) throw new Error(result.error || "Failed to send email.");
+
+        showToast(`Invite sent to ${activeClient.clientName}!`);
+        closeModal();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Auto-Send Email";
+      }
     }
 
     async function copyInvite() {
@@ -399,31 +428,6 @@ Let me know if you have any questions!
       const body = encodeURIComponent(document.getElementById("invite-message").value);
       const to = encodeURIComponent(activeClient.clientEmail || "");
       window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
-    }
-
-    async function sendViaEmailJS() {
-      if (!activeClient || !activeClient.clientEmail) {
-        showToast("No client email found in Column C.");
-        return;
-      }
-      const btn = document.getElementById("emailjs-send-btn");
-      btn.disabled = true;
-      btn.textContent = "Sending...";
-
-      try {
-        await emailjs.send("service_nqlvknd", CLIENT_INVITE_TEMPLATE_ID, {
-          to_email: activeClient.clientEmail,
-          to_name: activeClient.clientName,
-          message: document.getElementById("invite-message").value
-        });
-        showToast(`Invite emailed to ${activeClient.clientName}!`);
-        closeModal();
-      } catch (err) {
-        showToast("Failed to send via EmailJS.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Send via EmailJS";
-      }
     }
   </script>
 </body>
