@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Proofing | canon.moment.s</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f0f11;
+      --card: #18181c;
+      --border: #2a2a32;
+      --accent: #e0b0ff;
+      --accent-hover: #d196ff;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Custom Toast Notification (replaces browser alerts) */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #23232b;
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      pointer-events: none;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* 1. PIN Login View */
+    #login-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .login-box {
+      background: var(--card);
+      padding: 36px 28px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-tag {
+      letter-spacing: 0.08em;
+      font-size: 13px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 13px 14px;
+      margin: 16px 0;
+      border-radius: 10px;
+      border: 1px solid #34343e;
+      background: #111115;
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="password"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      font-size: 15px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 2. Sticky Gallery Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 15, 17, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .counter-pill {
+      background: #23232b;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .counter-pill span {
+      color: var(--accent);
+    }
+
+    /* 3. Photo Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      padding: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--card);
+      border: 2px solid var(--border);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .photo-card.selected {
+      border-color: var(--accent);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .select-btn {
+      width: auto;
+      padding: 6px 14px;
+      font-size: 12px;
+      background: #2a2a34;
+      color: #fff;
+      border-radius: 8px;
+    }
+
+    .photo-card.selected .select-btn {
+      background: var(--accent);
+      color: #111;
+    }
+
+    /* 4. Lightbox */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      z-index: 50;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #lightbox img {
+      max-height: 78vh;
+      max-width: 92vw;
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .lb-meta {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .lb-controls {
+      margin-top: 14px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* 5. Submit Modal */
+    #submit-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: var(--card);
+      padding: 28px;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+
+  <!-- Toast Banner -->
+  <div id="toast"></div>
+
+  <!-- 1. PIN Login -->
+  <div id="login-view">
+    <div class="login-box">
+      <div class="brand-tag">canon.moment.s</div>
+      <h2 style="margin: 0 0 8px 0;">Client Proofing Portal</h2>
+      <p style="color: var(--muted); font-size: 14px; margin: 0;">
+        Enter your private access PIN to review and choose your top edits.
+      </p>
+      <input
+        type="password"
+        id="pin-input"
+        placeholder="Enter Access PIN"
+        onkeydown="if(event.key==='Enter') loadGallery()"
+      />
+      <button id="unlock-btn" onclick="loadGallery()">Unlock Proofs</button>
+      <p id="login-error" style="color: var(--danger); font-size: 13px; margin: 12px 0 0 0;"></p>
+    </div>
+  </div>
+
+  <!-- 2. Proofing Gallery -->
+  <div id="gallery-view" style="display: none;">
+    <header>
+      <div>
+        <strong id="client-title" style="font-size: 16px;">Client Proofs</strong>
+        <div style="font-size: 12px; color: var(--muted);">
+          Tap a photo to enlarge • Tap Select to add to your final picks
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="counter-pill">
+          Selected: <span id="pick-count">0</span> / <span id="max-picks">0</span>
+        </div>
+        <button style="width: auto;" onclick="openSubmitModal()">Review & Submit</button>
+      </div>
+    </header>
+    <div class="grid" id="photo-grid"></div>
+  </div>
+
+  <!-- 3. Lightbox Preview -->
+  <div id="lightbox" onclick="closeLightbox(event)">
+    <img id="lb-img" src="" alt="Proof Preview" />
+    <div id="lb-filename" class="lb-meta"></div>
+    <div class="lb-controls">
+      <button style="width: auto; background: #2a2a34; color: #fff;" onclick="stepLightbox(-1)">← Prev</button>
+      <button id="lb-select-btn" style="width: auto;" onclick="toggleCurrentLightboxPick()">Select Photo</button>
+      <button style="width: auto; background: #2a2a34; color: #fff;" onclick="stepLightbox(1)">Next →</button>
+      <button style="width: auto; background: #333; color: #fff;" onclick="hideLightbox()">Close</button>
+    </div>
+  </div>
+
+  <!-- 4. Final Submission Modal -->
+  <div id="submit-modal">
+    <div class="modal-content">
+      <h3 style="margin-top: 0;">Confirm Your Top Choices</h3>
+      <p style="font-size: 14px; color: var(--muted);">
+        You selected <strong id="final-count" style="color: var(--accent);">0</strong> of <strong id="final-max">0</strong> images.
+        Once submitted, your gallery locks and moves straight into Color Grading.
+      </p>
+      <textarea
+        id="client-notes"
+        rows="3"
+        placeholder="Any specific retouching notes or cropping requests? (Optional)"
+        style="text-align: left; font-size: 14px; user-select: text; -webkit-user-select: text;"
+      ></textarea>
+      <div style="display: flex; gap: 10px;">
+        <button style="background: #2a2a34; color: #fff;" onclick="document.getElementById('submit-modal').style.display='none'">Back</button>
+        <button id="confirm-submit-btn" onclick="submitSelections()">Confirm & Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcEeexjEVYpaA2qnQUTCNAqdBoQuPoJIr_i6AIoT_oO4Rrwls3AP6J8Z3faSswNzQC/exec";
+    emailjs.init("uN6ugtrZOW7TRz5H1");
+
+    let galleryData = null;
+    let currentCode = "";
+    let selectedSet = new Set();
+    let activeLightboxIndex = null;
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3200);
+    }
+
+    async function loadGallery() {
+      const code = document.getElementById("pin-input").value.trim();
+      const errEl = document.getElementById("login-error");
+      const btn = document.getElementById("unlock-btn");
+      if (!code) return;
+
+      btn.disabled = true;
+      btn.textContent = "Unlocking Gallery...";
+      errEl.textContent = "";
+
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=proofs&code=${encodeURIComponent(code)}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        galleryData = data;
+        currentCode = code;
+        document.getElementById("client-title").textContent = `${data.clientName} — Proofing Gallery`;
+        document.getElementById("max-picks").textContent = data.maxPicks;
+        renderGrid();
+
+        document.getElementById("login-view").style.display = "none";
+        document.getElementById("gallery-view").style.display = "block";
+      } catch (err) {
+        errEl.textContent = err.message;
+        btn.disabled = false;
+        btn.textContent = "Unlock Proofs";
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("photo-grid");
+      grid.innerHTML = "";
+      galleryData.images.forEach((img, idx) => {
+        const isSelected = selectedSet.has(img.name);
+        const card = document.createElement("div");
+        card.className = `photo-card ${isSelected ? "selected" : ""}`;
+        card.innerHTML = `
+          <div onclick="openLightbox(${idx})" style="cursor: zoom-in;">
+            <img src="${img.src}" alt="${img.name}" loading="lazy" />
+          </div>
+          <div class="card-footer">
+            <span>${img.name}</span>
+            <button class="select-btn" onclick="togglePick('${img.name}')">
+              ${isSelected ? "✓ Selected" : "Select"}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      document.getElementById("pick-count").textContent = selectedSet.size;
+    }
+
+    function togglePick(filename) {
+      if (selectedSet.has(filename)) {
+        selectedSet.delete(filename);
+      } else {
+        if (selectedSet.size >= galleryData.maxPicks) {
+          showToast(`Package limit reached (${galleryData.maxPicks} max). Deselect one first to swap.`);
+          return;
+        }
+        selectedSet.add(filename);
+      }
+      renderGrid();
+      if (activeLightboxIndex !== null) updateLightboxUI();
+    }
+
+    function openLightbox(idx) {
+      activeLightboxIndex = idx;
+      updateLightboxUI();
+      document.getElementById("lightbox").style.display = "flex";
+    }
+
+    function updateLightboxUI() {
+      const img = galleryData.images[activeLightboxIndex];
+      document.getElementById("lb-img").src = img.src;
+      document.getElementById("lb-filename").textContent = `${img.name} (${activeLightboxIndex + 1} of ${galleryData.images.length})`;
+
+      const btn = document.getElementById("lb-select-btn");
+      const selected = selectedSet.has(img.name);
+      btn.textContent = selected ? "✓ Selected" : "Select Photo";
+      btn.style.background = selected ? "var(--accent)" : "#2a2a34";
+      btn.style.color = selected ? "#111" : "#fff";
+    }
+
+    function stepLightbox(dir) {
+      if (activeLightboxIndex === null) return;
+      const total = galleryData.images.length;
+      activeLightboxIndex = (activeLightboxIndex + dir + total) % total;
+      updateLightboxUI();
+    }
+
+    function hideLightbox() {
+      document.getElementById("lightbox").style.display = "none";
+      activeLightboxIndex = null;
+    }
+
+    function closeLightbox(e) {
+      if (e.target.id === "lightbox") hideLightbox();
+    }
+
+    // Keyboard navigation for Lightbox (Left/Right arrows, Escape, Spacebar)
+    document.addEventListener("keydown", (e) => {
+      if (activeLightboxIndex === null) return;
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      else if (e.key === "ArrowRight") stepLightbox(1);
+      else if (e.key === "Escape") hideLightbox();
+      else if (e.key === " ") {
+        e.preventDefault();
+        toggleCurrentLightboxPick();
+      }
+    });
+
+    function openSubmitModal() {
+      if (selectedSet.size === 0) {
+        showToast("Please select at least one photo before submitting.");
+        return;
+      }
+      document.getElementById("final-count").textContent = selectedSet.size;
+      document.getElementById("final-max").textContent = galleryData.maxPicks;
+      document.getElementById("submit-modal").style.display = "flex";
+    }
+
+    async function submitSelections() {
+      const btn = document.getElementById("confirm-submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Locking Selections...";
+
+      const selectedFiles = Array.from(selectedSet);
+      const notes = document.getElementById("client-notes").value.trim();
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            code: currentCode,
+            clientName: galleryData.clientName,
+            selectedFiles,
+            notes
+          })
+        });
+
+        const result = await res.json();
+        if (!result.success) throw new Error("Submission failed on server.");
+
+        await emailjs.send("service_nqlvknd", "template_x9jiisq", {
+          client_name: galleryData.clientName,
+          message: `Proof selections submitted (${selectedFiles.length}/${galleryData.maxPicks}): ${selectedFiles.join(", ")}${notes ? " | Notes: " + notes : ""}`
+        });
+
+        document.body.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;">
+            <div style="background:#18181c;border:1px solid #2a2a32;padding:36px 28px;border-radius:16px;max-width:440px;">
+              <div style="color:#e0b0ff;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">canon.moment.s</div>
+              <h2 style="margin:0 0 10px 0;">Selections Locked In!</h2>
+              <p style="color:#9ca3af;font-size:14px;margin:0 0 18px 0;">
+                Thank you, <strong style="color:#fff;">${galleryData.clientName}</strong>. Your ${selectedFiles.length} top choices have been received, and your gallery status has automatically moved to <strong>Stage 3: Color Grading</strong>.
+              </p>
+              <div style="background:#111115;border:1px solid #2a2a32;border-radius:10px;padding:12px;font-size:13px;color:#d1d5db;">
+                Estimated Delivery: <strong>7 Days</strong>
+              </div>
+            </div>
+          </div>`;
+      } catch (err) {
+        showToast("Something went wrong submitting your picks. Please try again.");
+        btn.disabled = false;
+        btn.textContent = "Confirm & Send";
+      }
+    }
+  </script>
+</body>
+</html>
