@@ -275,17 +275,6 @@
         </button>
 
         <p id="login-error" role="alert" class="text-[#B91C1C] text-xs sm:text-sm mt-3.5 empty:hidden"></p>
-
-        <!-- Subtle Demo Preview Trigger for Offline Layout Inspection -->
-        <div class="mt-5 pt-4 border-t border-hairline/80">
-          <button
-            type="button"
-            onclick="loadDemoGallery()"
-            class="text-xs text-slateStone hover:text-amberOchre underline underline-offset-4 transition-colors cursor-pointer py-1"
-          >
-            Preview Demo Proofing Sheet
-          </button>
-        </div>
       </div>
     </div>
   </div>
@@ -303,9 +292,6 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="text-[11px] uppercase tracking-[0.2em] font-semibold text-amberOchre">canon.moment.s</span>
-            <span id="demo-badge" class="hidden px-2 py-0.5 rounded-full bg-stone border border-hairline text-[10px] uppercase tracking-wider text-slateStone">
-              Demo Mode
-            </span>
           </div>
           <h2 id="client-title" class="font-display font-bold fluid-gallery-title text-obsidian mt-0.5">
             Client Proofs
@@ -480,7 +466,6 @@
     let showSelectedOnly = false;
     let activeLightboxIndex = null;
     let toastTimer = null;
-    let isDemoMode = false;
 
     window.addEventListener("DOMContentLoaded", () => {
       const urlPin = new URLSearchParams(window.location.search).get("pin");
@@ -506,9 +491,6 @@
       const btn = document.getElementById("unlock-btn");
       if (!code) return;
 
-      isDemoMode = false;
-      document.getElementById("demo-badge").classList.add("hidden");
-
       btn.disabled = true;
       btn.textContent = "Unlocking Gallery...";
       errEl.textContent = "";
@@ -531,58 +513,6 @@
         btn.disabled = false;
         btn.textContent = "Unlock Proofs";
       }
-    }
-
-    // Optional offline UI preview helper using bespoke editorial SVG proof frames
-    function loadDemoGallery() {
-      isDemoMode = true;
-      currentCode = "DEMO-2026";
-      selectedSet.clear();
-      showSelectedOnly = false;
-
-      const makeProofSvg = (frameNum, palette) => {
-        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='750' viewBox='0 0 600 750'>
-          <defs>
-            <linearGradient id='g${frameNum}' x1='0%' y1='0%' x2='100%' y2='100%'>
-              <stop offset='0%' stop-color='${palette[0]}'/>
-              <stop offset='100%' stop-color='${palette[1]}'/>
-            </linearGradient>
-          </defs>
-          <rect width='600' height='750' fill='url(#g${frameNum})'/>
-          <circle cx='300' cy='290' r='135' fill='none' stroke='#FAF9F6' stroke-opacity='0.38' stroke-width='1.5'/>
-          <circle cx='300' cy='290' r='92' fill='#FAF9F6' fill-opacity='0.14'/>
-          <text x='300' y='525' text-anchor='middle' fill='#FAF9F6' font-family='Georgia, serif' font-size='22' letter-spacing='4'>CANON MOMENTS</text>
-          <text x='300' y='562' text-anchor='middle' fill='#FAF9F6' fill-opacity='0.82' font-family='Georgia, serif' font-style='italic' font-size='18'>Unedited Proof Frame #0${frameNum}</text>
-        </svg>`;
-        return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-      };
-
-      const palettes = [
-        ['#C88A3B', '#7C5324'],
-        ['#2D4739', '#1D2F26'],
-        ['#B88B58', '#6B523B'],
-        ['#4B5D52', '#26332B'],
-        ['#A67B5B', '#5C4033'],
-        ['#3D4F47', '#1E2924']
-      ];
-
-      galleryData = {
-        clientName: "Maya & Jordan",
-        clientEmail: "maya.jordan@example.com",
-        maxPicks: 4,
-        images: palettes.map((pal, i) => ({
-          name: `CM_PROOF_00${i + 1}.JPG`,
-          src: makeProofSvg(i + 1, pal)
-        }))
-      };
-
-      document.getElementById("demo-badge").classList.remove("hidden");
-      document.getElementById("client-title").textContent = `${galleryData.clientName} — Proofing Gallery`;
-      document.getElementById("max-picks").textContent = galleryData.maxPicks;
-      renderGrid();
-
-      document.getElementById("login-view").style.display = "none";
-      document.getElementById("gallery-view").style.display = "flex";
     }
 
     function toggleSelectedFilter() {
@@ -787,13 +717,6 @@
 
       const selectedFiles = Array.from(selectedSet);
       const notes = document.getElementById("client-notes").value.trim();
-
-      if (isDemoMode) {
-        setTimeout(() => {
-          renderLockedConfirmation(selectedFiles.length);
-        }, 450);
-        return;
-      }
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
